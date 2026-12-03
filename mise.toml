@@ -1,2 +1,5 @@
 [tools]
 pnpm = "12.8.2"
+
+[env]
+VITE_API_KEY = { required = true }
