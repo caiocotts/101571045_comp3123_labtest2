@@ -9,16 +9,22 @@ import {
   TableHead,
   TableRow,
 } from '@mui/material'
+import AlbumCover from './AlbumCover'
 
-const AlbumList = () => {
+type AlbumListProps = {
+  search: string
+}
+
+const AlbumList = ({ search }: AlbumListProps) => {
   const {
     data: albums,
     isPending,
     isError,
     error,
   } = useQuery({
-    queryKey: ['albumList'],
-    queryFn: ApiClient.getAlbums,
+    queryKey: ['albumList', search],
+    queryFn: ({ signal }) =>
+      search ? ApiClient.searchAlbums(search, signal) : ApiClient.getAlbums(),
   })
 
   if (isPending) {
@@ -31,7 +37,7 @@ const AlbumList = () => {
 
   return (
     <TableContainer component={Paper}>
-      <Table sx={{ minWidth: 650 }} aria-label="simple table">
+      <Table aria-label="simple table">
         <TableHead>
           <TableRow>
             <TableCell>Cover</TableCell>
@@ -42,9 +48,9 @@ const AlbumList = () => {
         </TableHead>
         <TableBody>
           {albums.map((album) => (
-            <TableRow key={album.id} sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
+            <TableRow key={album.id}>
               <TableCell component="th" scope="row">
-                <img src={ApiClient.getCoverArtUrl(album.coverArt)}></img>
+                <AlbumCover coverId={album.coverArt} />
               </TableCell>
               <TableCell>{album.name}</TableCell>
               <TableCell>{album.artist}</TableCell>
